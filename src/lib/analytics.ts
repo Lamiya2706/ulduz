@@ -4,6 +4,39 @@ const gtag = () => (window as unknown as { gtag?: (...a: unknown[]) => void }).g
 
 export function track(event: string, params: Params = {}) {
   try { gtag()?.("event", event, { page_path: location.pathname, language: document.documentElement.lang, ...params }); } catch { /* never break the UI */ }
+  try { metaEvent(event, params); } catch { /* never break the UI */ }
+}
+
+// ── Meta Pixel (fbq is injected at build time only when VITE_META_PIXEL_ID is set) ──
+const fbq = () => (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq;
+
+/** Site events that matter for Facebook/Instagram ads, mapped to Meta's standard events. */
+const META_EVENTS: Record<string, (p: Params) => [string, Params]> = {
+  sign_up: () => ["CompleteRegistration", {}],
+  chart_create: () => ["Lead", { content_name: "natal_chart" }],
+  couple_create: () => ["Lead", { content_name: "couple" }],
+  numerology_create: () => ["Lead", { content_name: "numerology" }],
+  year_create: () => ["Lead", { content_name: "year" }],
+  add_payment_info: (p) => ["InitiateCheckout", { value: p.value, currency: p.currency, content_name: p.type }],
+  purchase: (p) => ["Purchase", { value: p.value, currency: p.currency }],
+};
+
+function metaEvent(event: string, params: Params) {
+  const f = fbq();
+  const map = META_EVENTS[event];
+  if (!f || !map) return;
+  const [name, data] = map(params);
+  const eventID = typeof params.transaction_id === "string" ? `${name}-${params.transaction_id}` : undefined;
+  f("track", name, data, eventID ? { eventID } : undefined);
+}
+
+let lastMetaPath: string | undefined;
+/** SPA route changes: the Pixel snippet sends the first PageView itself, later ones are sent from here. */
+export function metaPageView(path: string) {
+  if (lastMetaPath === undefined) { lastMetaPath = path; return; }
+  if (path === lastMetaPath) return;
+  lastMetaPath = path;
+  try { fbq()?.("track", "PageView"); } catch { /* ignore */ }
 }
 
 /**

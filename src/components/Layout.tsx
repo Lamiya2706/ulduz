@@ -4,9 +4,10 @@ import { Link, Navigate, Outlet, useLocation, useParams } from "react-router-dom
 import i18n, { isLang, LANG_LABEL, LANG_NAME, LANGS, type Lang } from "@/i18n";
 import { Star, Starfield } from "./Decor";
 import { isPrivatePath, pageMeta } from "@/lib/seo";
-import { installClickTracking } from "@/lib/analytics";
+import { installClickTracking, metaPageView } from "@/lib/analytics";
 import { useAuth } from "@/lib/auth";
 import { InstallBar } from "@/components/InstallButton";
+import Feedback from "@/components/Feedback";
 
 export function useLang(): Lang {
   const { lang } = useParams();
@@ -213,7 +214,8 @@ export default function Layout() {
     setMeta('meta[name="robots"]', tag("meta", { name: "robots" }), "content", isPrivatePath(rest) ? "noindex, follow" : "index, follow");
     setMeta('link[rel="canonical"]', tag("link", { rel: "canonical" }), "href", `${base}/${lang}${rest.replace(/\/$/, "")}/`);
     for (const l of LANGS) setMeta(`link[hreflang="${l}"]`, tag("link", { rel: "alternate", hreflang: l }), "href", `${base}/${l}${rest.replace(/\/$/, "")}/`);
-    // Page views (including SPA route changes) are tracked by GA4 enhanced measurement — no manual events needed.
+    // Page views (including SPA route changes) are tracked by GA4 enhanced measurement; the Meta Pixel needs them sent by hand.
+    metaPageView(pathname);
   }, [lang, valid, pathname]);
 
   useEffect(() => installClickTracking(), []);
@@ -232,6 +234,7 @@ export default function Layout() {
         <main className="flex-1"><Outlet /></main>
         <Footer />
         <VisitorInstallBar />
+        <Feedback />
       </div>
     </>
   );

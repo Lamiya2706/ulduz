@@ -110,6 +110,21 @@ own local hour (default 08:00, Asia/Baku). The job authenticates with a random s
 4. Run `select public.tg_run_daily();` once in the SQL editor: it registers the webhook and the command menu (the hourly job also checks this).
 5. If the username isn't `UlduzSpaceBot`, set the Actions variable `VITE_TELEGRAM_BOT` to it, so the account page links to the right bot.
 
+### 7. Feedback popup
+A **Feedback** tab on the right edge of every page opens a short form (stars + message + optional email). On result pages
+(chart, numerology, couple, year, reading) a one-time prompt asks for a star rating after 45 seconds. Messages are saved by
+`public.submit_feedback()` into `public.feedback` (migration `20261130170000_feedback.sql`, max 5 per hour per address) —
+read them in Supabase → Table editor → `feedback`. The table can't be read through the public API.
+
+### 8. Meta Pixel (Facebook / Instagram ads)
+Add these Actions variables (Settings → Secrets and variables → Actions → Variables) and re-run the Pages deploy:
+- `META_PIXEL_ID` — the dataset/Pixel ID from Meta Events Manager (digits only).
+- `FB_DOMAIN_VERIFICATION` — the token from Business settings → Brand safety → Domains → ulduz.space → "Meta-tag" method.
+
+The Pixel sends `PageView` on every route, `Lead` when someone makes a chart / numerology / couple / year result,
+`CompleteRegistration` on email sign-up, `InitiateCheckout` when the checkout opens and `Purchase` after a paid order
+(mapping in `src/lib/analytics.ts`). Without `META_PIXEL_ID` nothing from Meta is loaded.
+
 ## Before launch — checklist
 - [ ] Fill the `[placeholders]` in `src/pages/staticContent.ts` (legal name, VÖEN, email…) and have Terms / Privacy / Refunds reviewed.
 - [ ] `PAYMENT_MODE=epoint` (never leave `test` on in production — it gives readings away free).

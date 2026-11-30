@@ -13,13 +13,15 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").repl
  * - one real HTML file per public route and language, with its own title, description, canonical and hreflang,
  *   so search engines get a 200 page with the right metadata instead of the SPA 404 fallback;
  * - sitemap.xml and robots.txt;
- * - Google Analytics and Search Console verification, only when their IDs are provided as env vars.
+ * - Google Analytics, Search Console verification, the Meta Pixel and Meta domain verification, only when their IDs are provided as env vars.
  */
 function seo(): Plugin {
   let outDir = "dist", base = "/";
   const site = (process.env.SITE_URL || "https://ulduz.space").replace(/\/$/, "");
   const ga = process.env.VITE_GA_ID?.trim();
   const gsc = process.env.VITE_GSC_VERIFICATION?.trim();
+  const pixel = process.env.VITE_META_PIXEL_ID?.trim();
+  const fbDomain = process.env.VITE_FB_DOMAIN_VERIFICATION?.trim();
   return {
     name: "ulduz-seo",
     apply: "build",
@@ -30,6 +32,13 @@ function seo(): Plugin {
       if (ga && /^G-[A-Z0-9]+$/.test(ga)) {
         head += `<script async src="https://www.googletagmanager.com/gtag/js?id=${ga}"></script>\n` +
           `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","${ga}");</script>\n`;
+      }
+      if (fbDomain && /^[a-z0-9]+$/i.test(fbDomain)) head += `<meta name="facebook-domain-verification" content="${fbDomain}" />\n`;
+      if (pixel && /^\d{8,20}$/.test(pixel)) {
+        head += `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};` +
+          `if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;` +
+          `s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");` +
+          `fbq("init","${pixel}");fbq("track","PageView");</script>\n`;
       }
       return head ? html.replace("</head>", `${head}</head>`) : html;
     },
