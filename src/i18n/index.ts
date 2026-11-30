@@ -11,6 +11,7 @@ import { FULLMOON_UI } from "./fullmoon";
 import { AUTH_UI } from "./auth";
 import { DAILY_UI } from "./daily";
 import { APP_UI } from "./app";
+import { FEEDBACK_UI } from "./feedback";
 
 export const LANGS = ["az", "en", "ru"] as const;
 export type Lang = (typeof LANGS)[number];
@@ -28,7 +29,7 @@ export function detectLang(): Lang {
 }
 
 i18n.use(initReactI18next).init({
-  resources: { en: { translation: { ...en, couple: COUPLE_UI.en, numerology: NUM_UI.en, sky: SKY_UI.en, year: YEAR_UI.en, fullmoon: FULLMOON_UI.en, auth: AUTH_UI.en, daily: DAILY_UI.en, app: APP_UI.en } }, az: { translation: { ...az, couple: COUPLE_UI.az, numerology: NUM_UI.az, sky: SKY_UI.az, year: YEAR_UI.az, fullmoon: FULLMOON_UI.az, auth: AUTH_UI.az, daily: DAILY_UI.az, app: APP_UI.az } }, ru: { translation: { ...ru, couple: COUPLE_UI.ru, numerology: NUM_UI.ru, sky: SKY_UI.ru, year: YEAR_UI.ru, fullmoon: FULLMOON_UI.ru, auth: AUTH_UI.ru, daily: DAILY_UI.ru, app: APP_UI.ru } } },
+  resources: { en: { translation: { ...en, couple: COUPLE_UI.en, numerology: NUM_UI.en, sky: SKY_UI.en, year: YEAR_UI.en, fullmoon: FULLMOON_UI.en, auth: AUTH_UI.en, daily: DAILY_UI.en, app: APP_UI.en, feedback: FEEDBACK_UI.en } }, az: { translation: { ...az, couple: COUPLE_UI.az, numerology: NUM_UI.az, sky: SKY_UI.az, year: YEAR_UI.az, fullmoon: FULLMOON_UI.az, auth: AUTH_UI.az, daily: DAILY_UI.az, app: APP_UI.az, feedback: FEEDBACK_UI.az } }, ru: { translation: { ...ru, couple: COUPLE_UI.ru, numerology: NUM_UI.ru, sky: SKY_UI.ru, year: YEAR_UI.ru, fullmoon: FULLMOON_UI.ru, auth: AUTH_UI.ru, daily: DAILY_UI.ru, app: APP_UI.ru, feedback: FEEDBACK_UI.ru } } },
   lng: "az",
   fallbackLng: "en",
   interpolation: { escapeValue: false },
