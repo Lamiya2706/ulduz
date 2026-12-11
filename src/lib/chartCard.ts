@@ -15,7 +15,7 @@ export interface CardText {
 const W = 1080, H = 1920;
 const GOLD = "#D6B47C", GOLD_SOFT = "#E8D3A8", IVORY = "#F4EDE2", MUTED = "#A79E92";
 const EL_COLOR = { Fire: "#D6B47C", Earth: "#8FAE96", Air: "#9FB3D1", Water: "#B79CC9" } as const;
-const DISPLAY = '"Cormorant Garamond", Georgia, serif';
+const DISPLAY = '"Cormorant Garamond", "Noto Serif", "Times New Roman", serif';
 const SANS = 'Inter, system-ui, sans-serif';
 const GLYPH = '"Noto Sans Symbols", "Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", serif';
 
@@ -48,7 +48,8 @@ function fit(ctx: CanvasRenderingContext2D, text: string, font: (px: number) => 
 export async function drawChartCard(chart: Chart, t: CardText): Promise<HTMLCanvasElement> {
   // Make sure the web fonts are ready, or the canvas falls back to system fonts.
   try {
-    await Promise.all([`300 120px ${DISPLAY}`, `400 40px ${SANS}`, `500 40px ${SANS}`, `400 80px ${GLYPH}`].map((f) => document.fonts.load(f, "AaӘə♌☉")));
+    await Promise.all([`300 120px ${DISPLAY}`, `400 40px ${SANS}`, `500 40px ${SANS}`, `400 80px ${GLYPH}`].map((f) => document.fonts.load(f, "AaƏəŞşĞğİıÇçÖöÜüЖж♌☉")));
+    await document.fonts.ready;
   } catch { /* draw with whatever is available */ }
 
   const cv = document.createElement("canvas");
@@ -127,7 +128,7 @@ export async function drawChartCard(chart: Chart, t: CardText): Promise<HTMLCanv
     const x = 80 + colW * i + colW / 2;
     ctx.fillStyle = GOLD; ctx.font = `400 64px ${GLYPH}`; ctx.fillText(SIGN_GLYPHS[sign], x, 1130);
     ctx.fillStyle = MUTED; ctx.font = `500 24px ${SANS}`; ctx.letterSpacing = "4px";
-    ctx.fillText(`${g}  ${label.toUpperCase()}`, x, 1190); ctx.letterSpacing = "0px";
+    ctx.fillText(`${g}  ${label.toLocaleUpperCase(document.documentElement.lang || undefined)}`, x, 1190); ctx.letterSpacing = "0px";
     ctx.fillStyle = IVORY;
     fit(ctx, t.signNames[sign], (px) => `400 ${px}px ${DISPLAY}`, 64, colW - 24);
     ctx.fillText(t.signNames[sign], x, 1262);

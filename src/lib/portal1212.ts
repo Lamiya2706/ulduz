@@ -28,7 +28,8 @@ export interface IntentionCardText { locale: string; eyebrow: string; label: str
 
 const W = 1080, H = 1920;
 const GOLD = "#D6B47C", IVORY = "#F4EDE2", MUTED = "#A79E92";
-const DISPLAY = '"Cormorant Garamond", Georgia, serif';
+// Fallbacks that also have every Azerbaijani letter (Ə ə, Ş ş, Ğ ğ, İ ı), in case the web font is not ready.
+const DISPLAY = '"Cormorant Garamond", "Noto Serif", "Times New Roman", serif';
 const SANS = "Inter, system-ui, sans-serif";
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] {
@@ -44,9 +45,13 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number): string
   return out;
 }
 
+/** Every letter the card may need, so each font subset (latin, latin-ext, cyrillic) is loaded before drawing. */
+export const AZ_SAMPLE = "AaƏəŞşĞğİıÇçÖöÜüЖжЁё12";
+
 export async function drawIntentionCard(t: IntentionCardText): Promise<HTMLCanvasElement> {
   try {
-    await Promise.all([`300 120px ${DISPLAY}`, `italic 400 60px ${DISPLAY}`, `400 40px ${SANS}`].map((f) => document.fonts.load(f, "AaӘəЖж12")));
+    await Promise.all([`300 120px ${DISPLAY}`, `italic 400 60px ${DISPLAY}`, `400 40px ${SANS}`].map((f) => document.fonts.load(f, AZ_SAMPLE)));
+    await document.fonts.ready;
   } catch { /* draw with whatever is available */ }
   const cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
@@ -63,7 +68,7 @@ export async function drawIntentionCard(t: IntentionCardText): Promise<HTMLCanva
   let s = 1212;
   const rand = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   // Keep the text bands clear of stars.
-  const busy = (x: number, y: number) => x > 110 && x < 970 && ((y > 190 && y < 280) || (y > 840 && y < 1640) || (y > 1660 && y < 1800));
+  const busy = (x: number, y: number) => x > 110 && x < 970 && ((y > 190 && y < 280) || (y > 380 && y < 800) || (y > 840 && y < 1640) || (y > 1660 && y < 1800));
   for (let i = 0; i < 160; i++) {
     const x = rand() * W, y = rand() * H, r = rand() * 2.2 + 0.4;
     if (busy(x, y)) continue;
