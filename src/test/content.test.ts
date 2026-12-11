@@ -155,3 +155,18 @@ describe("profile birth data", () => {
     expect(metadataBirth({ birth: { birth_date: "1995-06-15", birth_time: "25:00", lat: 999, lon: 1 } })).toMatchObject({ birth_time: null, lat: null, tz: null });
   });
 });
+
+import { getCycleText } from "@/content/numerology/cycles";
+import { getChartExtra } from "@/content/chartExtra";
+describe("life periods and chart extras", () => {
+  it("has a period text for every pinnacle and challenge number in every language", () => {
+    for (const l of ["az", "en", "ru"] as const) {
+      const cy = getCycleText(l), nc = NUM_CONTENT[l];
+      expect(Object.keys(cy.pinnacleDo).sort()).toEqual(Object.keys(nc.numbers).sort());
+      expect(Object.keys(cy.challengeTip).sort()).toEqual(Object.keys(nc.challenges).sort());
+      const x = getChartExtra(l);
+      for (const arr of [x.keywords, x.colors, x.stones]) expect(arr).toHaveLength(12);
+      expect(x.weekdays).toHaveLength(7);
+    }
+  });
+});

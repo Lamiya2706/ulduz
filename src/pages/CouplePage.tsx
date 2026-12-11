@@ -108,9 +108,9 @@ export function CoupleResultPage() {
           {SYN_CATEGORIES.map((k) => (
             <div key={k}>
               <div className="flex items-baseline justify-between gap-4"><h3 className="font-display text-xl font-normal">{cc.categories[k].name}</h3><span className="font-display text-2xl text-gold">{syn.scores[k]}%</span></div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
-                <motion.div className="h-1.5 rounded-full bg-gradient-to-r from-rose to-gold" initial={{ width: 0 }} whileInView={{ width: `${syn.scores[k]}%` }} viewport={{ once: true }} transition={{ duration: 1.4 }} />
-              </div>
+              <motion.div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.07]" initial="hide" whileInView="show" viewport={{ once: true }}>
+                <motion.div className="h-1.5 rounded-full bg-gradient-to-r from-rose to-gold" variants={{ hide: { width: 0 }, show: { width: `${syn.scores[k]}%` } }} transition={{ duration: 1.4 }} />
+              </motion.div>
               <p className="mt-2 text-sm leading-relaxed text-ivory/80">{cc.categories[k][tier(syn.scores[k])]}</p>
             </div>
           ))}

@@ -15,6 +15,7 @@ import { useLang } from "@/components/Layout";
 import { getContent, type Content } from "@/content";
 import { decodeBirth } from "@/lib/birth";
 import { formatDate } from "@/lib/date";
+import { displayPlace } from "@/lib/cities";
 import { getChartExtra, SIGN_SYMBOLS } from "@/content/chartExtra";
 
 const EL_COLOR = { Fire: "#D6B47C", Earth: "#8FAE96", Air: "#9FB3D1", Water: "#B79CC9" } as const;
@@ -41,7 +42,7 @@ function Bar({ label, pct, color }: { label: string; pct: number; color: string 
     <div className="grid grid-cols-[92px_1fr_42px] items-center gap-3 text-sm">
       <span className="text-muted">{label}</span>
       <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
-        <Reveal><div className="h-1.5 rounded-full transition-[width] duration-[1400ms]" style={{ width: `${Math.max(3, pct)}%`, background: color }} /></Reveal>
+        <div className="h-1.5 rounded-full" style={{ width: `${Math.max(3, pct)}%`, background: color }} />
       </div>
       <span className="text-right text-muted">{pct}%</span>
     </div>
@@ -123,7 +124,7 @@ export default function ChartPage() {
       <header className="pt-8 text-center">
         <p className="eyebrow">{t("chart.eyebrow")}</p>
         <h1 className="mt-4 text-5xl sm:text-6xl">{input.fullName}</h1>
-        <p className="mt-3 text-sm text-muted">{dateStr} · {input.time ?? t("chart.timeUnknown")}{input.place ? ` · ${input.place}` : ""}</p>
+        <p className="mt-3 text-sm text-muted">{dateStr} · {input.time ?? t("chart.timeUnknown")}{input.place ? ` · ${displayPlace(input.place, lang)}` : ""}</p>
         {(!chart.timeKnown || chart.moonAlt !== null) && (
           <p className="mx-auto mt-6 max-w-2xl rounded-2xl border border-gold/25 bg-gold/[0.06] px-5 py-4 text-sm text-ivory/85">
             {!chart.timeKnown && t("chart.noTimeNotice")} {chart.moonAlt !== null && c.tpl.moonAlt(c.signNames[moon], c.signNames[chart.moonAlt])}

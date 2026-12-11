@@ -9,6 +9,9 @@ import { useLang } from "@/components/Layout";
 import { getContent } from "@/content";
 import { getNumContent, type NumContent } from "@/content/numerology";
 import { formatDate } from "@/lib/date";
+import { getCycleText } from "@/content/numerology/cycles";
+
+type Challenge = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 import { track } from "@/lib/analytics";
 
 const CORE: CoreKey[] = ["lifePath", "expression", "soul", "personality", "birthday", "maturity"];
@@ -139,6 +142,8 @@ export function NumResultPage() {
   const navKeys = ["core", "name", "karma", "square", "cycles", "now"] as const;
   const periodNow = n.pinnacles.findIndex((p) => n.age >= p.from && (p.to === null || n.age <= p.to));
   const maxI = Math.max(1, ...n.intensity.slice(1));
+  const cy = getCycleText(lang);
+  const birthYear = Number(input.date.slice(0, 4));
 
   return (
     <div className="mx-auto max-w-4xl px-5 sm:px-8">
@@ -186,9 +191,9 @@ export function NumResultPage() {
               {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
                 <div key={d} className="flex items-center gap-3 text-sm">
                   <span className="w-4 text-gold">{d}</span>
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.07]">
-                    <motion.div className="h-1.5 rounded-full bg-gradient-to-r from-rose to-gold" initial={{ width: 0 }} whileInView={{ width: `${(n.intensity[d] / maxI) * 100}%` }} viewport={{ once: true }} transition={{ duration: 1.1 }} />
-                  </div>
+                  <motion.div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.07]" initial="hide" whileInView="show" viewport={{ once: true }}>
+                    <motion.div className="h-1.5 rounded-full bg-gradient-to-r from-rose to-gold" variants={{ hide: { width: 0 }, show: { width: `${(n.intensity[d] / maxI) * 100}%` } }} transition={{ duration: 1.1 }} />
+                  </motion.div>
                   <span className="w-5 text-right text-muted">{n.intensity[d]}</span>
                 </div>
               ))}
@@ -238,21 +243,33 @@ export function NumResultPage() {
           {n.pinnacles.map((p, i) => {
             const ch = n.challenges[i];
             const now = i === periodNow;
+            const state = now ? nc.ui.nowBadge : periodNow > i ? cy.ui.past : cy.ui.ahead;
             return (
               <Reveal key={i} className={`card relative ${now ? "border-gold/45" : ""}`}>
                 <span aria-hidden className={`absolute -left-[1.95rem] top-8 h-3 w-3 rounded-full ${now ? "bg-gold" : "border border-gold/50 bg-night"}`} />
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="font-display text-xl">{nc.ui.ages(p.from, p.to)}</span>
-                  {now && <span className="rounded-full bg-gold px-2.5 py-0.5 text-[0.65rem] uppercase tracking-[0.14em] text-night">{nc.ui.nowBadge}</span>}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="text-[0.68rem] uppercase tracking-[0.16em] text-gold">{i + 1} · {cy.ui.stageNames[i]}</span>
+                  <span className={`rounded-full px-2.5 py-0.5 text-[0.65rem] uppercase tracking-[0.14em] ${now ? "bg-gold text-night" : "border border-gold/20 text-muted"}`}>{state}</span>
                 </div>
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <p className="text-[0.68rem] uppercase tracking-[0.16em] text-muted">{nc.ui.pinnacles} · <span className="text-gold">{p.value}</span></p>
-                    <p className="mt-1 text-sm leading-relaxed text-ivory/90"><span className="text-ivory">{nc.numbers[p.value].title}.</span> {nc.numbers[p.value].pinnacle}</p>
+                <div className="mt-2 flex flex-wrap items-baseline gap-x-3">
+                  <span className="font-display text-2xl">{nc.ui.ages(p.from, p.to)}</span>
+                  <span className="text-sm text-muted">{cy.ui.years(birthYear + p.from, p.to === null ? null : birthYear + p.to)}</span>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{cy.ui.stageIntros[i]}</p>
+                {now && p.to !== null && <p className="mt-2 text-sm text-gold/90">{cy.ui.nextIn(p.to + 1 - n.age)}</p>}
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-gold/15 bg-gold/[0.04] p-4">
+                    <p className="text-[0.68rem] uppercase tracking-[0.16em] text-muted">{cy.ui.opportunity} · <span className="text-gold">{p.value}</span></p>
+                    <p className="mt-1 font-display text-xl">{nc.numbers[p.value].title}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-ivory/90">{nc.numbers[p.value].pinnacle}</p>
+                    <p className="mt-3 text-[0.68rem] uppercase tracking-[0.16em] text-gold/80">{cy.ui.doL}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-ivory/85">{cy.pinnacleDo[p.value]}</p>
                   </div>
-                  <div>
-                    <p className="text-[0.68rem] uppercase tracking-[0.16em] text-muted">{nc.ui.challenges} · <span className="text-rose">{ch.value}</span></p>
-                    <p className="mt-1 text-sm leading-relaxed text-ivory/90">{nc.challenges[ch.value as 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8]}</p>
+                  <div className="rounded-2xl border border-rose/20 bg-rose/[0.04] p-4">
+                    <p className="text-[0.68rem] uppercase tracking-[0.16em] text-muted">{cy.ui.test} · <span className="text-rose">{ch.value}</span></p>
+                    <p className="mt-1 text-sm leading-relaxed text-ivory/90">{nc.challenges[ch.value as Challenge]}</p>
+                    <p className="mt-3 text-[0.68rem] uppercase tracking-[0.16em] text-rose/90">{cy.ui.tipL}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-ivory/85">{cy.challengeTip[ch.value as Challenge]}</p>
                   </div>
                 </div>
               </Reveal>

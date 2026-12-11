@@ -113,6 +113,9 @@ function Header() {
   ];
   // Visitors see a calm header; the tools show up after sign-in (their pages stay reachable by link and from the footer).
   const shown = user ? links : links.filter((l) => l.to.endsWith("#faq"));
+  // On wide screens the header carries only the main readings (one line each); the menu button always has everything.
+  const MAIN = ["/today", "/year", "/numerology", "/couple"];
+  const headerLinks = user ? links.filter((l) => MAIN.some((m) => l.to.endsWith(m))) : shown;
   return (
     <header className="no-print relative z-40 pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
@@ -122,13 +125,13 @@ function Header() {
         </Link>
         <div className="flex items-center gap-2 sm:gap-6">
           <nav className={`hidden items-center gap-6 text-sm text-muted ${user ? "xl:flex" : "sm:flex"}`}>
-            {shown.map((l) => <Link key={l.to} to={l.to} data-track="nav_click" data-track-place="header" className="hover:text-ivory">{l.label}</Link>)}
+            {headerLinks.map((l) => <Link key={l.to} to={l.to} data-track="nav_click" data-track-place="header" className="whitespace-nowrap hover:text-ivory">{l.label}</Link>)}
           </nav>
           <div className="hidden sm:block"><LangSwitch /></div>
           <div className="sm:hidden"><LangMenu /></div>
           <AccountButton place="header" />
           {user && <button type="button" data-track="menu_toggle" data-track-label={open ? "close" : "open"} onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Close menu" : "Open menu"}
-            className={`-mr-2 grid h-10 w-10 place-items-center rounded-full text-ivory transition hover:bg-gold/10 ${user ? "xl:hidden" : "sm:hidden"}`}>
+            className="-mr-2 grid h-10 w-10 place-items-center rounded-full text-ivory transition hover:bg-gold/10">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden>
               {open ? <path d="M5 5l10 10M15 5L5 15" /> : <path d="M3 6h14M3 10h14M3 14h9" />}
             </svg>
@@ -136,7 +139,7 @@ function Header() {
         </div>
       </div>
       {open && user && (
-        <div id="mobile-menu" className={`fixed inset-x-0 bottom-0 top-[calc(76px+env(safe-area-inset-top))] z-40 overflow-y-auto border-t border-gold/10 bg-night/95 px-5 pb-10 pt-6 backdrop-blur-md ${user ? "xl:hidden" : "sm:hidden"}`}>
+        <div id="mobile-menu" className={`fixed inset-x-0 bottom-0 top-[calc(76px+env(safe-area-inset-top))] z-40 overflow-y-auto border-t border-gold/10 bg-night/95 px-5 pb-10 pt-6 backdrop-blur-md`}>
           <nav className="grid">
             {shown.map((l) => (
               <Link key={l.to} to={l.to} data-track="nav_click" data-track-place="mobile_menu" onClick={() => setOpen(false)} className="flex items-center justify-between border-b border-gold/10 py-4 font-display text-2xl text-ivory">
