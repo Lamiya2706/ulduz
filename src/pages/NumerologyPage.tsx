@@ -186,9 +186,9 @@ export function NumResultPage() {
               {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
                 <div key={d} className="flex items-center gap-3 text-sm">
                   <span className="w-4 text-gold">{d}</span>
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.07]">
-                    <motion.div className="h-1.5 rounded-full bg-gradient-to-r from-rose to-gold" initial={{ width: 0 }} whileInView={{ width: `${(n.intensity[d] / maxI) * 100}%` }} viewport={{ once: true }} transition={{ duration: 1.1 }} />
-                  </div>
+                  <motion.div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.07]" initial="hide" whileInView="show" viewport={{ once: true }}>
+                    <motion.div className="h-1.5 rounded-full bg-gradient-to-r from-rose to-gold" variants={{ hide: { width: 0 }, show: { width: `${(n.intensity[d] / maxI) * 100}%` } }} transition={{ duration: 1.1 }} />
+                  </motion.div>
                   <span className="w-5 text-right text-muted">{n.intensity[d]}</span>
                 </div>
               ))}
