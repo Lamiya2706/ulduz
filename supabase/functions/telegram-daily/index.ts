@@ -6,7 +6,7 @@ import { computeChart } from "../_shared/astro.ts";
 import { encodeBirth } from "../_shared/birthcode.ts";
 import { db } from "../_shared/http.ts";
 import { birthOf, type Chat, COLS, ensureWebhook, send, site } from "../_shared/telegram.ts";
-import { dailyMessage, localNow, T, weeklyMessage } from "../_shared/tg-core.ts";
+import { dailyMessage, localNow, PORTAL_DAY, portal1212Button, portal1212Message, T, weeklyMessage } from "../_shared/tg-core.ts";
 
 const BATCH = 25; // Telegram allows ~30 messages a second
 const WEEKLY_HOUR = 19;
@@ -50,6 +50,10 @@ Deno.serve(async (req) => {
         else {
           const mon = new Date(Date.UTC(local.y, local.m - 1, local.d + 1));
           text = weeklyMessage(c.lang, b, chart, { y: mon.getUTCFullYear(), m: mon.getUTCMonth() + 1, d: mon.getUTCDate() }, c.tz);
+        }
+        // 12.12 campaign: a separate note first, so the daily message stays within Telegram's length limit.
+        if (kind === "daily" && local.date === PORTAL_DAY) {
+          await send(c.chat_id, portal1212Message(c.lang, b), [[{ text: portal1212Button(c.lang), url: `${site()}/${c.lang}/1212` }]]).catch((e) => console.error("telegram-daily 1212", c.chat_id, e));
         }
         const url = c.user_id ? `${site()}/${c.lang}/today` : `${site()}/${c.lang}/chart/${encodeBirth(b)}`;
         const r = await send(c.chat_id, text, [[{ text: T.openSite[c.lang], url }]]);

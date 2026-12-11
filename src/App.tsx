@@ -13,6 +13,7 @@ const CoupleResultPage = lazy(() => import("@/pages/CouplePage").then((m) => ({ 
 const TodayPage = lazy(() => import("@/pages/TodayPage"));
 const MoonPage = lazy(() => import("@/pages/MoonPage"));
 const FullMoonPage = lazy(() => import("@/pages/FullMoonPage"));
+const Portal1212Page = lazy(() => import("@/pages/Portal1212Page"));
 const YearFormPage = lazy(() => import("@/pages/YearPage").then((m) => ({ default: m.YearFormPage })));
 const YearResultPage = lazy(() => import("@/pages/YearPage").then((m) => ({ default: m.YearResultPage })));
 const NumFormPage = lazy(() => import("@/pages/NumerologyPage").then((m) => ({ default: m.NumFormPage })));
@@ -37,6 +38,7 @@ export default function App() {
             <Route path="today" element={<TodayPage />} />
             <Route path="moon" element={<MoonPage />} />
             <Route path="full-moon" element={<FullMoonPage />} />
+            <Route path="1212" element={<Portal1212Page />} />
             <Route path="year" element={<YearFormPage />} />
             <Route path="year/:date" element={<YearResultPage />} />
             <Route path="numerology" element={<NumFormPage />} />

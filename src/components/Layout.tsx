@@ -7,6 +7,7 @@ import { isPrivatePath, pageMeta } from "@/lib/seo";
 import { installClickTracking, trackPageView } from "@/lib/analytics";
 import { useAuth } from "@/lib/auth";
 import { InstallBar } from "@/components/InstallButton";
+import { daysToPortal, portalPromoOn } from "@/lib/portal1212";
 
 export function useLang(): Lang {
   const { lang } = useParams();
@@ -191,6 +192,28 @@ function VisitorInstallBar() {
   return ready && !user ? <InstallBar /> : null;
 }
 
+/** 12.12 campaign: a slim, dismissible strip under the header until the end of 12 December (Baku time). */
+function PortalBanner() {
+  const { t } = useTranslation();
+  const lang = useLang();
+  const { pathname } = useLocation();
+  const [hidden, setHidden] = useState(() => { try { return localStorage.getItem("ulduz.banner.1212") === "1"; } catch { return false; } });
+  if (hidden || !portalPromoOn() || /\/1212\/?$/.test(pathname)) return null;
+  const hide = () => { setHidden(true); try { localStorage.setItem("ulduz.banner.1212", "1"); } catch { /* storage unavailable */ } };
+  return (
+    <div className="no-print relative z-30 mx-auto w-full max-w-6xl px-5 sm:px-8">
+      <div className="flex items-center gap-2 rounded-2xl border border-gold/40 bg-gradient-to-r from-gold/[0.16] to-gold/[0.04] py-1 pl-4 pr-1">
+        <Link to={`/${lang}/1212`} data-track="portal1212_banner" className="group flex flex-1 flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
+          <span aria-hidden className="font-display text-lg leading-none text-gold">12.12</span>
+          <span className="text-ivory">{t(daysToPortal() === 0 ? "portal1212.banner.today" : "portal1212.banner.before")}</span>
+          <span className="text-gold transition group-hover:text-ivory">{t("portal1212.banner.cta")} →</span>
+        </Link>
+        <button type="button" onClick={hide} data-track="portal1212_banner_close" aria-label={t("portal1212.banner.close")} className="grid h-9 w-9 flex-none place-items-center rounded-full text-muted transition hover:bg-gold/10 hover:text-ivory">✕</button>
+      </div>
+    </div>
+  );
+}
+
 export default function Layout() {
   const { lang } = useParams();
   const { hash, pathname } = useLocation();
@@ -233,6 +256,7 @@ export default function Layout() {
       <Starfield />
       <div className="relative z-10 flex min-h-screen flex-col">
         <Header />
+        <PortalBanner />
         <main className="flex-1"><Outlet /></main>
         <Footer />
         <VisitorInstallBar />
