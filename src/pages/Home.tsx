@@ -12,6 +12,7 @@ import { Markdown } from "@/lib/md";
 import { useAuth } from "@/lib/auth";
 import { encodeBirth } from "@/lib/birth";
 import { profileBirth } from "@/lib/profileBirth";
+import { portalPromoOn } from "@/lib/portal1212";
 
 type Step = { t: string; d: string };
 type QA = { q: string; a: string };
@@ -45,7 +46,9 @@ function ToolTiles() {
   const { profile } = useAuth();
   const saved = profileBirth(profile);
   // With a saved birth moment, the chart card opens straight from here.
-  const tools = saved ? [...TOOLS.slice(0, 1), { to: `chart/${encodeBirth(saved)}?share=1`, icon: "✧", key: "chart.share" }, ...TOOLS.slice(1)] : TOOLS;
+  const base = saved ? [...TOOLS.slice(0, 1), { to: `chart/${encodeBirth(saved)}?share=1`, icon: "✧", key: "chart.share" }, ...TOOLS.slice(1)] : TOOLS;
+  // The 12.12 energy-portal ritual leads the list until the day is over.
+  const tools = portalPromoOn() ? [{ to: "1212", icon: "12", key: "portal1212" }, ...base] : base;
   return (
     <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
       {tools.map((x, i) => (

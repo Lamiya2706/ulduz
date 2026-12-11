@@ -33,6 +33,9 @@ import compatRu from "../../../src/content/compat/ru.ts";
 import fullAz from "../../../src/content/fullmoon/az.ts";
 import fullEn from "../../../src/content/fullmoon/en.ts";
 import fullRu from "../../../src/content/fullmoon/ru.ts";
+import p1212Az from "../../../src/content/portal1212/az.ts";
+import p1212En from "../../../src/content/portal1212/en.ts";
+import p1212Ru from "../../../src/content/portal1212/ru.ts";
 import { formatDate, formatDayMonth } from "../../../src/lib/date.ts";
 
 export const LANGS: Lang[] = ["az", "en", "ru"];
@@ -43,6 +46,7 @@ const M = { az: moreAz, en: moreEn, ru: moreRu };
 const TR = { az: transAz, en: transEn, ru: transRu };
 const CC = { az: compatAz, en: compatEn, ru: compatRu };
 const FM = { az: fullAz, en: fullEn, ru: fullRu };
+const P1212 = { az: p1212Az, en: p1212En, ru: p1212Ru };
 
 export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const strip = (g: string) => g.replace(/︎/g, "");
@@ -553,3 +557,18 @@ export function shareDay(lang: Lang, birth: BirthParams, chart: Chart, day: { y:
   L.push(SPHERES.map((k) => `${sm.ui.sphereNames[k]} ${dots(pd.spheres[k])}`).join("\n"));
   return L.join("\n");
 }
+
+// ---------- 12.12 energy portal (campaign, 2026) ----------
+export const PORTAL_DAY = "2026-12-12";
+
+/** The extra morning note sent on 12.12, before the daily horoscope: the day's meaning, the person's Life Path focus and a short ritual. */
+export function portal1212Message(lang: Lang, birth: BirthParams): string {
+  const p = P1212[lang];
+  const lp = numerology(birth.fullName, birth.date).lifePath;
+  const focus = p.lifePath[lp];
+  const L = [`🌟 <b>${esc(p.bot.title)}</b>`, "", esc(p.bot.intro)];
+  if (focus) L.push("", `🔢 <b>${esc(p.bot.lifePath(lp))}</b>`, esc(focus.focus), `<i>«${esc(focus.affirmation)}»</i>`);
+  L.push("", `✍️ <b>${esc(p.bot.ritualTitle)}</b>`, ...p.bot.ritual.map((r, i) => `${i + 1}. ${esc(r)}`));
+  return L.join("\n");
+}
+export const portal1212Button = (lang: Lang) => P1212[lang].bot.button;
