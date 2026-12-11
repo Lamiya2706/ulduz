@@ -38,6 +38,8 @@ jobs:
           # Google Analytics 4 measurement ID (G-XXXXXXX) and Search Console HTML-tag token — optional
           VITE_GA_ID: ${{ vars.GA_ID || 'G-E424P74CK6' }}
           VITE_GSC_VERIFICATION: ${{ vars.GSC_VERIFICATION }}
+          # Meta (Facebook) Pixel ID, digits only — add META_PIXEL_ID under Settings → Secrets and variables → Actions → Variables
+          VITE_META_PIXEL_ID: ${{ vars.META_PIXEL_ID }}
       - name: SPA fallback (deep links like /az/chart/… load the app)
         run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3
