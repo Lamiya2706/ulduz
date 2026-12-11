@@ -2,6 +2,7 @@
 // The Supabase client is loaded lazily so it stays out of the first page bundle.
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
+import { trackNewGoogleUser } from "./analytics";
 import { metadataBirth } from "./profileBirth";
 import type { Profile, ProfilePatch } from "./supabase";
 
@@ -63,6 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const uid = user?.id;
+  useEffect(() => trackNewGoogleUser(user), [user]);
   useEffect(() => {
     setProfileLoaded(false);
     if (!uid) { setProfile(null); return; }
